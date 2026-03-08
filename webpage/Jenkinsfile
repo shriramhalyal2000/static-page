@@ -20,10 +20,18 @@ pipeline{
         }
         stage("Push Image"){
             steps{
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: "DOCKERCREDS",
+                        usernameVariable: "DOCKERUSER",
+                        passwordVariable: "DOCKERPASS"
+                    )
+                ]){
                 sh '''
                 echo "$DOCKERPASS" | docker login -u "$DOCKERUSER"
                 docker push "$DOCKERUSER/static-page:1.0.1"
                 '''
+                }
             }
 
         }
