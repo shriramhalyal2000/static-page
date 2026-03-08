@@ -12,10 +12,12 @@ pipeline{
     stages{
         stage("build Image"){
             steps{
-                sh '''
-                docker build -t static-page: 1.0.1
-                docker tag "$DOCKERUSER/static-page:1.0.1"
-                '''
+                dir(webpage){
+                    sh '''
+                    docker build -t static-page: 1.0.1
+                    docker tag "$DOCKERUSER/static-page:1.0.1"
+                    '''
+                }
             }
         }
         stage("Push Image"){
@@ -26,7 +28,8 @@ pipeline{
                         usernameVariable: "DOCKERUSER",
                         passwordVariable: "DOCKERPASS"
                     )
-                ]){
+                ]){ //if this parantheisis is missed the creds wont
+                //  be used in this shell scipt while executing
                 sh '''
                 echo "$DOCKERPASS" | docker login -u "$DOCKERUSER"
                 docker push "$DOCKERUSER/static-page:1.0.1"
