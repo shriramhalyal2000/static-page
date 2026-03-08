@@ -1,8 +1,8 @@
 pipeline{
     checkout scm
     environment{
-        DOCKERUSER = "docker-username" //configured in global cred referenced here
-        DOCKERPASS = "docker-password" //configured in global pipeline , referenced here
+        DOCKERUSER = "docker-username" //the password-username cred labels will be used as env vars referended in pipelin
+        DOCKERPASS = "docker-password" //the password-username cred labels will be used as env vars referended in pipelin
     }
     agent{
         docker{
@@ -25,8 +25,8 @@ pipeline{
                 withCredentials([
                     usernamePassword(
                         credentialsId: "DOCKERCREDS",
-                        usernameVariable: "DOCKERUSER",
-                        passwordVariable: "DOCKERPASS"
+                        usernameVariable: "docker-username",//same as the username label in global pipe cred
+                        passwordVariable: "docker-password" //same as the password label in global pipe cred
                     )
                 ]){ //if this parantheisis is missed the creds wont
                 //  be used in this shell scipt while executing
