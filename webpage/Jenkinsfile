@@ -1,0 +1,39 @@
+pipeline{
+    checkout scm
+    environment{
+        DOCKERUSER = "docker-username" //configured in global cred referenced here
+        DOCKERPASS = "docker-password" //configured in global pipeline , referenced here
+    }
+    agent{
+        docker{
+            image: nginx:latest
+        }
+    }
+    stages{
+        stage("build Image"){
+            steps{
+                sh '''
+                docker build -t static-page: 1.0.1
+                docker tag "$DOCKERUSER/static-page:1.0.1"
+                '''
+            }
+        }
+        stage("Push Image"){
+            steps{
+                sh '''
+                echo "$DOCKERPASS" | docker login -u "$DOCKERUSER"
+                docker push "$DOCKERUSER/static-page:1.0.1"
+                '''
+            }
+
+        }
+        stage("Run Image"){
+            steps{
+                sh '''
+                docker compose up -d
+                docker ps 
+                '''
+            }
+        }
+    }
+}
