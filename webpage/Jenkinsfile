@@ -1,8 +1,8 @@
 pipeline{
     checkout scm
     environment{
-        DOCKERUSER = "docker-username" //the password-username cred labels will be used as env vars referended in pipelin
-        DOCKERPASS = "docker-password" //the password-username cred labels will be used as env vars referended in pipelin
+        USER = "docker-username" //the password-username cred labels will be used as env vars referended in pipelin
+        PASS = "docker-password" //the password-username cred labels will be used as env vars referended in pipelin
     }
     agent{
         docker{
@@ -14,7 +14,7 @@ pipeline{
             steps{
                 dir(webpage){
                     sh '''
-                    docker build -t static-page: 1.0.1
+                    docker build -t static-page:1.0.1
                     docker tag "$DOCKERUSER/static-page:1.0.1"
                     '''
                 }
@@ -25,14 +25,14 @@ pipeline{
                 withCredentials([
                     usernamePassword(
                         credentialsId: "DOCKERCREDS",
-                        usernameVariable: "docker-username",//same as the username label in global pipe cred
-                        passwordVariable: "docker-password" //same as the password label in global pipe cred
+                        usernameVariable: "USER",//same as the username label in global pipe cred
+                        passwordVariable: "PASS" //same as the password label in global pipe cred
                     )
                 ]){ //if this parantheisis is missed the creds wont
                 //  be used in this shell scipt while executing
                 sh '''
-                echo "$DOCKERPASS" | docker login -u "$DOCKERUSER"
-                docker push "$DOCKERUSER/static-page:1.0.1"
+                echo "$PASS" | docker login -u "$USER"
+                docker push "$USER"/static-page:1.0.1
                 '''
                 }
             }
