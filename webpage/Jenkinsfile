@@ -1,17 +1,17 @@
 pipeline{
-    checkout scm
     environment{
         CREDS     = "docker-creds"
         IMAGE_TAG = "${BUILD_NUMBER}" 
         IMAGE_NAME = "my-static-page"
+        DOCKER_HUB_USER = "shriram2105"
     }
-    agent{ label : "agent-1" }
+    agent{ label "agent-1" }
     stages{
         stage("Build"){
             steps{
-                dir(webpage){
+                dir("webpage"){
                     sh '''
-                    docker build -t "${IMAGE_NAME}:${IMAGE_TAG}"
+                    docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" .
                     '''
                 }
             }
@@ -20,14 +20,14 @@ pipeline{
             steps{
                 withCredentials([
                     usernamePassword(
-                        credentialsId: "CREDS",
+                        credentialsId: "${env.CREDS}",
                         usernameVariable: "USER",//same as the username label in global pipe cred
                         passwordVariable: "PASS" //same as the password label in global pipe cred
                     )
                 ]){ //if this parantheisis is missed the creds wont
                 //  be used in this shell scipt while executing
                 sh '''
-                echo "${PASS}" | docker login -u "$USER" -p --password-stdin
+                echo "${PASS}" | docker login -u "${USER}" --password-stdin
                 docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${USER}/${IMAGE_NAME}:${IMAGE_TAG}"
                 docker push "${USER}/${IMAGE_NAME}:${IMAGE_TAG}"
                 '''
@@ -37,9 +37,18 @@ pipeline{
         }
         stage("Deploy"){
             steps{
-                sh '''
+                dir("webpage"){
+                    sh '''
                 docker compose up -d
                 docker ps 
+                '''
+                }
+            }
+        }
+        post{
+            always{
+                sh '''
+                docker logout
                 '''
             }
         }
