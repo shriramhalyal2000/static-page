@@ -2,7 +2,7 @@ version: "3.8"
  
 services:
   nginx-web:
-    image: shriram2105/staticpage:1.0.0
+    image: shriram2105/staticpage:latest
     container_name: nginx-staticpage
     ports:
       - "8080:80"
