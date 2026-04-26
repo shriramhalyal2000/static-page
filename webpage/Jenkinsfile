@@ -4,12 +4,13 @@ pipeline{
         IMAGE_TAG = "${BUILD_NUMBER}" 
         IMAGE_NAME = "my-static-page"
         DOCKER_HUB_USER = "shriram2105"
+        WORKDIR = "/home/ec2-user/jenkins-job/webpage"
     }
     agent{ label "agent-1" }
     stages{
         stage("Build"){
             steps{
-                dir("webpage"){
+                dir("${WORKDIR}"){
                     sh '''
                     docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" .
                     '''
@@ -37,7 +38,7 @@ pipeline{
         }
         stage("Deploy"){
             steps{
-                dir("webpage"){
+                dir("${WORKDIR}"){
                     sh '''
                 docker compose up -d
                 docker ps 
